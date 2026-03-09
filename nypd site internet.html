@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Rapports NYPD - Premium</title>
+    <link rel="stylesheet" href="style-premium.css">
+</head>
+<body>
+    <!-- HEADER PREMIUM -->
+    <header>
+        <div class="header-content">
+            <div class="logo-container">🛡️</div>
+            <div class="title-container">
+                <h1>NYPD Patrol Reports</h1>
+                <p>New York Police Department - Professional Report Management System</p>
+            </div>
+            <div class="nypd-badge">⭐ Official Portal ⭐</div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- LOGIN SECTION -->
+        <section id="loginSection">
+            <div class="login-container">
+                <h2>🔐 Connexion</h2>
+                <p>Connectez-vous pour accéder au système de rapports</p>
+                <form id="loginForm">
+                    <label for="loginUsername">Utilisateur:</label>
+                    <input id="loginUsername" type="text" required placeholder="Entrez votre identifiant">
+                    <label for="loginPassword">Mot de passe:</label>
+                    <input id="loginPassword" type="password" required placeholder="Entrez votre mot de passe">
+                    <button type="submit" class="btn-login">Se connecter</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- APP CONTENT -->
+        <div id="appContent" style="display:none;">
+            <!-- TOP NAVIGATION -->
+            <nav class="top-nav">
+                <a href="NYPD site internet.html" class="nav-link active">🏠 Accueil</a>
+                <a href="responses.html" id="responsesLink" class="nav-link" style="display:none;">📊 Dashboard</a>
+                <a href="admin.html" id="adminLink" class="nav-link" style="display:none;">⚙️ Administration</a>
+                
+                <!-- PROFILE MENU -->
+                <div class="profile-menu" id="profileMenu" style="display:none;">
+                    <div class="profile-avatar" id="profileAvatar">U</div>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="profile-header">
+                            <h3 id="profileUsername">Utilisateur</h3>
+                            <p id="profileRole">Rôle: utilisateur</p>
+                        </div>
+                        <ul class="profile-menu-items">
+                            <li><a onclick="openProfileModal()">👤 Mon profil</a></li>
+                            <li><a onclick="changePassword()">🔑 Changer mot de passe</a></li>
+                            <li><hr style="margin: 5px 0; border: none; border-top: 1px solid #eee;"></li>
+                            <li><a onclick="logout()" style="color: #dc3545;">🚪 Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- REPORT FORM AND TYPE SELECTOR -->
+            <div class="report-form-wrapper">
+                <!-- Report Type Selector -->
+                <div class="report-type-selector" id="reportTypeSelector">
+                    <div class="type-option active" onclick="selectReportType('Incident', this)">
+                        <div class="icon">🚨</div>
+                        <h3>Incident</h3>
+                        <p>Rapport d'incident criminel</p>
+                    </div>
+                    <div class="type-option" onclick="selectReportType('Patrouille', this)">
+                        <div class="icon">🚔</div>
+                        <h3>Patrouille</h3>
+                        <p>Rapport de patrouille routine</p>
+                    </div>
+                    <div class="type-option" onclick="selectReportType('Intervention', this)">
+                        <div class="icon">⚡</div>
+                        <h3>Intervention</h3>
+                        <p>Rapport d'intervention d'urgence</p>
+                    </div>
+                </div>
+
+                <!-- FORM -->
+                <form id="reportForm">
+                    <input type="hidden" id="rapportType" name="rapportType" value="Incident">
+
+                    <!-- SECTION: OFFICER INFO -->
+                    <fieldset>
+                        <legend>👮 Informations de l'officier</legend>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <label for="noms">Nom de famille:</label>
+                                <input id="noms" type="text" name="noms" required placeholder="Ex: Smith">
+                            </div>
+                            <div>
+                                <label for="prenoms">Prénom:</label>
+                                <input id="prenoms" type="text" name="prenoms" required placeholder="Ex: John">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                            <div>
+                                <label for="badge">Numéro de badge:</label>
+                                <input id="badge" type="text" name="badge" required placeholder="Ex: 12345">
+                            </div>
+                            <div>
+                                <label for="grade">Grade:</label>
+                                <select id="grade" name="grade" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="Officer">Police Officer</option>
+                                    <option value="Detective">Detective</option>
+                                    <option value="Sergeant">Sergeant</option>
+                                    <option value="Lieutenant">Lieutenant</option>
+                                    <option value="Captain">Captain</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="precinct">Precinct:</label>
+                                <input id="precinct" type="text" name="precinct" required placeholder="Ex: 23rd Precinct">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <label for="age">Âge:</label>
+                                <input id="age" type="number" name="age" required min="18" max="70" placeholder="35">
+                            </div>
+                            <div>
+                                <label for="sexe">Sexe:</label>
+                                <select id="sexe" name="sexe" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="Homme">Homme</option>
+                                    <option value="Femme">Femme</option>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- ===== FORM TYPE: INCIDENT ===== -->
+                    <div id="incidentForm" class="type-form">
+                        <fieldset>
+                            <legend>🚨 Détails de l'Incident</legend>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div>
+                                    <label for="inc_date">Date de l'incident:</label>
+                                    <input id="inc_date" type="date" required>
+                                </div>
+                                <div>
+                                    <label for="inc_time">Heure:</label>
+                                    <input id="inc_time" type="time" required>
+                                </div>
+                            </div>
+                            <label for="inc_location">Lieu de l'incident:</label>
+                            <input id="inc_location" type="text" required placeholder="Ex: 123 Main Street, Manhattan">
+                            
+                            <label for="inc_type">Type de crime:</label>
+                            <select id="inc_type" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Homicide">Homicide</option>
+                                <option value="Agression">Agression</option>
+                                <option value="Robbery">Robbery</option>
+                                <option value="Burglary">Burglary</option>
+                                <option value="Theft">Theft</option>
+                                <option value="DUI">DUI/DWI</option>
+                                <option value="Drug">Drug Related</option>
+                                <option value="Autre">Autre</option>
+                            </select>
+                            
+                            <label for="inc_severity">Niveau de gravité:</label>
+                            <select id="inc_severity" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Critique">Critique</option>
+                                <option value="Majeur">Majeur</option>
+                                <option value="Modéré">Modéré</option>
+                                <option value="Mineur">Mineur</option>
+                            </select>
+                            
+                            <label for="inc_description">Description détaillée de l'incident:</label>
+                            <textarea id="inc_description" required placeholder="Décrivez précisément ce qui s'est passé..."></textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>👥 Victimes et Suspects</legend>
+                            <label for="victims_count">Nombre de victimes:</label>
+                            <input id="victims_count" type="number" min="0" placeholder="0">
+                            
+                            <label for="victims_description">Description des victimes:</label>
+                            <textarea id="victims_description" placeholder="Noms, âges, blessures, états..."></textarea>
+                            
+                            <label for="suspects_count">Nombre de suspects:</label>
+                            <input id="suspects_count" type="number" min="0" placeholder="0">
+                            
+                            <label for="suspects_description">Description des suspects:</label>
+                            <textarea id="suspects_description" placeholder="Description physique, vêtements, signalements..."></textarea>
+                            
+                            <label for="suspect_status">Statut des suspects:</label>
+                            <select id="suspect_status" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Arrêtés">Arrêtés</option>
+                                <option value="Recherchés">Recherchés</option>
+                                <option value="Identifiés">Identifiés</option>
+                                <option value="Non identifiés">Non identifiés</option>
+                            </select>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>🔍 Preuves et Armes</legend>
+                            <label for="weapons_involved">Armes impliquées:</label>
+                            <select id="weapons_involved" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Gun">Arme à feu</option>
+                                <option value="Knife">Couteau</option>
+                                <option value="Blunt">Objet contondant</option>
+                                <option value="Other">Autre</option>
+                                <option value="None">Aucune</option>
+                            </select>
+                            
+                            <label for="evidence">Preuves collectées:</label>
+                            <textarea id="evidence" placeholder="Description des preuves collectées..."></textarea>
+                            
+                            <label for="injuries">Blessures de l'officier:</label>
+                            <select id="injuries" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Aucune">Aucune</option>
+                                <option value="Légère">Légère</option>
+                                <option value="Modérée">Modérée</option>
+                                <option value="Grave">Grave</option>
+                            </select>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>✅ Résultats et Actions</legend>
+                            <label for="inc_action">Actions prises:</label>
+                            <textarea id="inc_action" placeholder="Description des actions prises, arrestations..."></textarea>
+                            
+                            <label for="inc_result">Résultat de l'intervention:</label>
+                            <textarea id="inc_result" placeholder="Résumé du résultat..."></textarea>
+                            
+                            <label for="follow_up">Actions de suivi nécessaires:</label>
+                            <textarea id="follow_up" placeholder="Suivi recommandé..."></textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>📝 Témoins et Contacts</legend>
+                            <label for="witnesses">Témoins:</label>
+                            <textarea id="witnesses" placeholder="Noms et informations des témoins..."></textarea>
+                            
+                            <label for="contacts">Contacts de suivi:</label>
+                            <textarea id="contacts" placeholder="Numéros de téléphone, adresses emails..."></textarea>
+                        </fieldset>
+                    </div>
+
+                    <!-- ===== FORM TYPE: PATROUILLE ===== -->
+                    <div id="patrolleForm" class="type-form" style="display:none;">
+                        <fieldset>
+                            <legend>🚔 Détails de la Patrouille</legend>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div>
+                                    <label for="patrol_date">Date de patrouille:</label>
+                                    <input id="patrol_date" type="date" required>
+                                </div>
+                                <div>
+                                    <label for="patrol_shift">Équipe:</label>
+                                    <select id="patrol_shift" required>
+                                        <option value="">Sélectionner</option>
+                                        <option value="Morning">Matin (6h-14h)</option>
+                                        <option value="Afternoon">Après-midi (14h-22h)</option>
+                                        <option value="Night">Nuit (22h-6h)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <label for="patrol_zone">Zone de patrouille:</label>
+                            <input id="patrol_zone" type="text" required placeholder="Ex: Zone 15, Downtown Manhattan">
+                            
+                            <label for="patrol_duration">Durée de la patrouille (heures):</label>
+                            <input id="patrol_duration" type="number" step="0.5" min="0" required placeholder="8">
+                            
+                            <label for="vehicle_type">Type de véhicule:</label>
+                            <select id="vehicle_type" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Car">Voiture de patrouille</option>
+                                <option value="Motorcycle">Moto</option>
+                                <option value="Foot">Patrouille à pied</option>
+                                <option value="Bicycle">Vélo</option>
+                            </select>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>📊 Observations de Patrouille</legend>
+                            <label for="routine_obs">Observations routinières:</label>
+                            <textarea id="routine_obs" placeholder="Observations durant la patrouille standard..."></textarea>
+                            
+                            <label for="unusual_obs">Observations inhabituelles:</label>
+                            <textarea id="unusual_obs" placeholder="Comportements suspects, zones d'intérêt..."></textarea>
+                            
+                            <label for="community_interaction">Interaction communautaire:</label>
+                            <textarea id="community_interaction" placeholder="Interactions avec les citoyens, retours..."></textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>📋 Activité de Patrouille</legend>
+                            <label for="traffic_stops">Arrêts routiers:</label>
+                            <input id="traffic_stops" type="number" min="0" placeholder="0">
+                            
+                            <label for="citations_issued">Contraventions émises:</label>
+                            <input id="citations_issued" type="number" min="0" placeholder="0">
+                            
+                            <label for="arrests">Arrestations:</label>
+                            <input id="arrests" type="number" min="0" placeholder="0">
+                            
+                            <label for="assistance_calls">Appels d'assistance répondus:</label>
+                            <input id="assistance_calls" type="number" min="0" placeholder="0">
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>🚨 Incidents Rencontrés</legend>
+                            <label for="incidents_encountered">Incidents rencontrés:</label>
+                            <textarea id="incidents_encountered" placeholder="Description de tous les incidents..."></textarea>
+                            
+                            <label for="incidents_reported">Incidents signalés:</label>
+                            <textarea id="incidents_reported" placeholder="Détails des rapports d'incident..."></textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>⚠️ Problèmes de Sécurité</legend>
+                            <label for="safety_concerns">Préoccupations de sécurité identifiées:</label>
+                            <textarea id="safety_concerns" placeholder="Zones dangereuses, conditions de route, etc..."></textarea>
+                            
+                            <label for="equipment_status">État de l'équipement:</label>
+                            <select id="equipment_status" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Excellent">Excellent</option>
+                                <option value="Good">Bon</option>
+                                <option value="Acceptable">Acceptable</option>
+                                <option value="Needs Repair">Nécessite réparation</option>
+                            </select>
+                        </fieldset>
+                    </div>
+
+                    <!-- ===== FORM TYPE: INTERVENTION ===== -->
+                    <div id="interventionForm" class="type-form" style="display:none;">
+                        <fieldset>
+                            <legend>⚡ Détails de l'Intervention</legend>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div>
+                                    <label for="int_call_time">Heure de l'appel:</label>
+                                    <input id="int_call_time" type="time" required>
+                                </div>
+                                <div>
+                                    <label for="int_arrival_time">Heure d'arrivée:</label>
+                                    <input id="int_arrival_time" type="time" required>
+                                </div>
+                            </div>
+                            
+                            <label for="int_location">Lieu de l'intervention:</label>
+                            <input id="int_location" type="text" required placeholder="Adresse complète">
+                            
+                            <label for="int_type">Type d'intervention:</label>
+                            <select id="int_type" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Medical">Urgence médicale</option>
+                                <option value="Disturbance">Perturbation</option>
+                                <option value="Accident">Accident routier</option>
+                                <option value="Domestic">Incident domestique</option>
+                                <option value="Welfare">Contrôle de bien-être</option>
+                                <option value="Mental">Crise de santé mentale</option>
+                                <option value="Other">Autre</option>
+                            </select>
+                            
+                            <label for="int_priority">Niveau de priorité:</label>
+                            <select id="int_priority" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Critical">Critique</option>
+                                <option value="High">Élevé</option>
+                                <option value="Medium">Moyen</option>
+                                <option value="Low">Faible</option>
+                            </select>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>👮 Ressources Déployées</legend>
+                            <label for="units_deployed">Unités déployées:</label>
+                            <input id="units_deployed" type="number" min="1" required placeholder="1">
+                            
+                            <label for="personnel_count">Nombre de policiers:</label>
+                            <input id="personnel_count" type="number" min="1" required placeholder="2">
+                            
+                            <label for="backup_requested">Renforts demandés:</label>
+                            <select id="backup_requested" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Oui">Oui</option>
+                                <option value="Non">Non</option>
+                            </select>
+                            
+                            <label for="other_agencies">Autres agences impliquées:</label>
+                            <textarea id="other_agencies" placeholder="FDNY, EMS, etc..."></textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>📜 Déroulement de l'Intervention</legend>
+                            <label for="int_dispatch">Dispatch et instructions:</label>
+                            <textarea id="int_dispatch" placeholder="Résumé de l'appel et instructions..."></textarea>
+                            
+                            <label for="int_circumstances">Circonstances trouvées à l'arrivée:</label>
+                            <textarea id="int_circumstances" required placeholder="État des lieux, conditions..."></textarea>
+                            
+                            <label for="int_actions">Actions prises:</label>
+                            <textarea id="int_actions" required placeholder="Détail des actions menées..."></textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>🏥 Résultats Médicaux/Humains</legend>
+                            <label for="injuries_reported">Blessures signalées:</label>
+                            <textarea id="injuries_reported" placeholder="Blessures, maladies..."></textarea>
+                            
+                            <label for="transport">Transport vers l'hôpital:</label>
+                            <select id="transport" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Oui">Oui - Ambulance</option>
+                                <option value="Declined">Refusé par la victime</option>
+                                <option value="Not Needed">Non nécessaire</option>
+                            </select>
+                            
+                            <label for="hospital_name">Hôpital auquel référé (si applicable):</label>
+                            <input id="hospital_name" type="text" placeholder="Nom de l'hôpital">
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>✅ Résultat de l'Intervention</legend>
+                            <label for="int_result">Résultat final:</label>
+                            <select id="int_result" required>
+                                <option value="">Sélectionner</option>
+                                <option value="Resolved">Résolu</option>
+                                <option value="Ongoing">En cours</option>
+                                <option value="Escalated">Escaladé</option>
+                                <option value="False Alarm">Fausse alerte</option>
+                            </select>
+                            
+                            <label for="follow_up_int">Suivi recommandé:</label>
+                            <textarea id="follow_up_int" placeholder="Actions futures nécessaires..."></textarea>
+                        </fieldset>
+                    </div>
+
+                    <!-- ===== COMMON SECTIONS ===== -->
+                    <fieldset>
+                        <legend>📝 Informations Générales</legend>
+                        <label for="general_comments">Commentaires généraux:</label>
+                        <textarea id="general_comments" placeholder="Notes supplémentaires..."></textarea>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>✍️ Signature et Validation</legend>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <label for="signature">Signature:</label>
+                                <input id="signature" type="text" required placeholder="Signez numériquement">
+                            </div>
+                            <div>
+                                <label for="date_signature">Date de signature:</label>
+                                <input id="date_signature" type="date" required>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- BUTTONS -->
+                    <div style="display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap;">
+                        <button type="submit" class="btn-primary">✅ Envoyer le rapport</button>
+                        <button type="button" class="btn-secondary" id="printBtn">🖨️ Imprimer</button>
+                        <button type="reset" class="btn-secondary" style="background: #6c757d; color: white;">🔄 Réinitialiser</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p><strong>NYPD Professional Report Management System</strong></p>
+        <p>© 2024 New York Police Department | Tous droits réservés</p>
+        <p>For official use only | Authorized Personnel Only</p>
+    </footer>
+
+    <!-- PROFILE MODAL -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeProfileModal()">&times;</span>
+            <h2>👤 Mon Profil</h2>
+            <div class="profile-form">
+                <div class="form-group">
+                    <label>Utilisateur:</label>
+                    <input type="text" id="profileUsernameDisplay" disabled style="background: #f0f0f0;">
+                </div>
+                <div class="form-group">
+                    <label>Rôle:</label>
+                    <input type="text" id="profileRoleDisplay" disabled style="background: #f0f0f0;">
+                </div>
+                <div class="form-group">
+                    <label>Email (optionnel):</label>
+                    <input type="email" id="profileEmail" placeholder="votre.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone (optionnel):</label>
+                    <input type="tel" id="profilePhone" placeholder="+33 6 12 34 56 78">
+                </div>
+                <div class="form-group">
+                    <label>Bio (optionnel):</label>
+                    <textarea id="profileBio" placeholder="Bio courte..." style="height: 80px;"></textarea>
+                </div>
+                <button class="btn-primary" onclick="saveProfile()">💾 Sauvegarder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASSWORD MODAL -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePasswordModal()">&times;</span>
+            <h2>🔑 Changer le mot de passe</h2>
+            <div class="profile-form">
+                <div class="form-group">
+                    <label>Ancien mot de passe:</label>
+                    <input type="password" id="oldPassword" placeholder="Entrez votre ancien mot de passe">
+                </div>
+                <div class="form-group">
+                    <label>Nouveau mot de passe:</label>
+                    <input type="password" id="newPassword" placeholder="Entrez votre nouveau mot de passe">
+                </div>
+                <div class="form-group">
+                    <label>Confirmer le nouveau mot de passe:</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirmez votre nouveau mot de passe">
+                </div>
+                <button class="btn-primary" onclick="updatePassword()">🔐 Mettre à jour</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

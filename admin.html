@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Gestion des utilisateurs</title>
+    <link rel="stylesheet" href="style-premium.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo-container">🛡️</div>
+            <div class="title-container">
+                <h1>NYPD Administration</h1>
+                <p>Professional Report Management System</p>
+            </div>
+            <div class="nypd-badge">⭐ Official Portal ⭐</div>
+        </div>
+    </header>
+
+    <nav class="top-nav">
+        <a href="NYPD site internet.html" class="nav-link">🏠 Accueil</a>
+        <a href="responses.html" class="nav-link">📊 Dashboard</a>
+        <a href="admin.html" class="nav-link active">⚙️ Administration</a>
+        <div class="profile-menu" id="profileMenu3" style="display:none;">
+            <div class="profile-avatar" id="profileAvatar3">U</div>
+            <div class="profile-dropdown" id="profileDropdown3">
+                <div class="profile-header">
+                    <h3 id="profileUsername3">Utilisateur</h3>
+                    <p id="profileRole3">Rôle: utilisateur</p>
+                </div>
+                <ul class="profile-menu-items">
+                    <li><a onclick="openProfileModal()">👤 Mon profil</a></li>
+                    <li><a onclick="changePassword()">🔑 Changer mot de passe</a></li>
+                    <li><hr style="margin: 5px 0; border: none; border-top: 1px solid #eee;"></li>
+                    <li><a onclick="logout()" style="color: #c0392b;">🚪 Déconnexion</a></li>
+                </ul>
+            </div>
+        </div>
+        <a href="#" id="logoutLink" class="nav-link logout-link" style="display:none;">🚪 Déconnexion</a>
+    </nav>
+
+    <main>
+        <section id="adminSection">
+            <h2>➕ Créer un utilisateur permanent</h2>
+            <form id="createUserForm" class="admin-form">
+                <div class="form-group">
+                    <label>Nom d'utilisateur:</label>
+                    <input id="newUsername" type="text" required placeholder="Entrez le nom d'utilisateur">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe:</label>
+                    <input id="newPassword" type="password" required placeholder="Entrez un mot de passe sécurisé">
+                </div>
+                <div class="form-group">
+                    <label>Rôle:</label>
+                    <select id="newRole">
+                        <option value="user">👤 Utilisateur</option>
+                        <option value="moderator">👁️ Modérateur</option>
+                        <option value="admin">⚙️ Administrateur</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Créer utilisateur</button>
+            </form>
+
+            <h2>⏰ Créer un accès temporaire</h2>
+            <form id="createTempForm" class="admin-form">
+                <div class="form-group">
+                    <label>Nom d'utilisateur temporaire:</label>
+                    <input id="tempUsername" type="text" required placeholder="Ex: demo-2026-01">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe:</label>
+                    <input id="tempPassword" type="password" required placeholder="Mot de passe temporaire">
+                </div>
+                <div class="form-group">
+                    <label>Durée d'accès (heures):</label>
+                    <input id="tempDuration" type="number" min="1" max="720" value="1" required>
+                    <small>Min: 1h | Max: 30j (720h)</small>
+                </div>
+                <button type="submit" class="btn-primary">Créer accès temporaire</button>
+            </form>
+
+            <h2>👥 Utilisateurs enregistrés</h2>
+            <div id="userListContainer" class="user-list-container">
+                <ul id="userList" class="user-list"></ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><strong>NYPD Professional Report Management System</strong></p>
+        <p>© 2024 New York Police Department | Tous droits réservés</p>
+        <p>For official use only | Authorized Personnel Only</p>
+    </footer>
+
+    <script>
+        // Vérifier rôle admin
+        const current = localStorage.getItem('currentUser');
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const userObj = users.find(u => u.username === current);
+        if (!userObj || userObj.role !== 'admin') {
+            alert('Accès refusé.');
+            window.location.href = 'NYPD site internet.html';
+        }
+
+        // Afficher info utilisateur et lien déconnexion
+        document.getElementById('userInfo').textContent = `👤 ${userObj.username}`;
+        document.getElementById('logoutLink').onclick = (e) => {
+            e.preventDefault();
+            localStorage.removeItem('currentUser');
+            window.location.href = 'NYPD site internet.html';
+        };
+
+        function saveUsers(list) {
+            localStorage.setItem('users', JSON.stringify(list));
+        }
+
+        function refreshUserList() {
+            const ul = document.getElementById('userList');
+            ul.innerHTML = '';
+            users.forEach((u, idx) => {
+                const li = document.createElement('li');
+                li.className = 'user-item';
+                const isExpired = u.expires && Date.now() > u.expires;
+                const expiryInfo = u.expires ? ` (Expire: ${new Date(u.expires).toLocaleString('fr-FR')})` : '';
+                
+                li.innerHTML = `
+                    <div class="user-info-display">
+                        <span class="user-name">${u.username}</span>
+                        <span class="user-role">Rôle: ${u.role}</span>
+                        ${isExpired ? '<span class="user-expired">⚠️ EXPIRÉ</span>' : ''}
+                        ${expiryInfo ? `<span class="user-expiry">${expiryInfo}</span>` : ''}
+                    </div>
+                    <div class="user-controls">
+                `;
+                
+                // Role selector
+                const roleSelect = document.createElement('select');
+                roleSelect.className = 'role-select';
+                ['user','moderator','admin'].forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r;
+                    opt.textContent = r === 'user' ? '👤 Utilisateur' : r === 'moderator' ? '👁️ Modérateur' : '⚙️ Administrateur';
+                    if (u.role === r) opt.selected = true;
+                    roleSelect.appendChild(opt);
+                });
+                roleSelect.onchange = () => {
+                    u.role = roleSelect.value;
+                    saveUsers(users);
+                    refreshUserList();
+                };
+                li.appendChild(roleSelect);
+
+                // Delete button
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn-delete';
+                delBtn.textContent = '🗑️ Supprimer';
+                delBtn.onclick = () => {
+                    if (confirm(`Êtes-vous sûr de vouloir supprimer ${u.username}?`)) {
+                        users.splice(idx, 1);
+                        saveUsers(users);
+                        refreshUserList();
+                        alert('Utilisateur supprimé.');
+                    }
+                };
+                li.appendChild(delBtn);
+                li.innerHTML += '</div>';
+                ul.appendChild(li);
+            });
+        }
+
+        // Créer utilisateur permanent
+        document.getElementById('createUserForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const name = document.getElementById('newUsername').value;
+            const pwd = document.getElementById('newPassword').value;
+            const role = document.getElementById('newRole').value;
+            if (users.some(u => u.username === name)) {
+                alert('❌ Utilisateur déjà existant');
+                return;
+            }
+            users.push({ username: name, password: pwd, role });
+            saveUsers(users);
+            refreshUserList();
+            e.target.reset();
+            alert('✅ Utilisateur créé avec le rôle ' + role);
+        });
+
+        // Créer accès temporaire
+        document.getElementById('createTempForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const name = document.getElementById('tempUsername').value;
+            const pwd = document.getElementById('tempPassword').value;
+            const hrs = parseInt(document.getElementById('tempDuration').value, 10);
+            if (users.some(u => u.username === name)) {
+                alert('❌ Utilisateur déjà existant');
+                return;
+            }
+            const expires = Date.now() + hrs * 3600 * 1000;
+            users.push({ username: name, password: pwd, role: 'admin', expires });
+            saveUsers(users);
+            refreshUserList();
+            e.target.reset();
+            alert(`✅ Accès temporaire créé pour ${hrs} heure(s).`);
+        });
+
+        refreshUserList();
+    </script>
+
+    <!-- Modal Profil -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeProfileModal()">&times;</span>
+            <h2>👤 Mon Profil</h2>
+            <div class="profile-form">
+                <div class="form-group">
+                    <label>Utilisateur:</label>
+                    <input type="text" id="profileUsernameDisplay" disabled style="background: #f0f0f0;">
+                </div>
+                <div class="form-group">
+                    <label>Rôle:</label>
+                    <input type="text" id="profileRoleDisplay" disabled style="background: #f0f0f0;">
+                </div>
+                <div class="form-group">
+                    <label>Email (optionnel):</label>
+                    <input type="email" id="profileEmail" placeholder="votre.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone (optionnel):</label>
+                    <input type="tel" id="profilePhone" placeholder="+33 6 12 34 56 78">
+                </div>
+                <div class="form-group">
+                    <label>Bio (optionnel):</label>
+                    <textarea id="profileBio" placeholder="Bio courte..." style="height: 80px;"></textarea>
+                </div>
+                <button class="btn-primary" onclick="saveProfile()">💾 Sauvegarder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Changer mot de passe -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePasswordModal()">&times;</span>
+            <h2>🔑 Changer le mot de passe</h2>
+            <div class="profile-form">
+                <div class="form-group">
+                    <label>Ancien mot de passe:</label>
+                    <input type="password" id="oldPassword" placeholder="Entrez votre mot de passe actuel">
+                </div>
+                <div class="form-group">
+                    <label>Nouveau mot de passe:</label>
+                    <input type="password" id="newPassword" placeholder="Entrez le nouveau mot de passe">
+                </div>
+                <div class="form-group">
+                    <label>Confirmer le mot de passe:</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirmez le nouveau mot de passe">
+                </div>
+                <button class="btn-primary" onclick="updatePassword()">✓ Mettre à jour</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
